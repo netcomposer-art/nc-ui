@@ -1411,6 +1411,12 @@ button.nc-pads-label[aria-pressed="true"] { color: ${v("accent")}; }
   transition: transform ${v("motion-press")} ${v("motion-press-easing")};
   pointer-events: none;
 }
+/* With a mouse the hit area is a little wider than the dot, not the touch target: five bands sit close in a card, and
+   a 44 px area let a neighbour's dot take the press (Peter, 2026-11-28). The dot in use comes to the front. */
+@media (hover: hover) and (pointer: fine) {
+  .nc-eq-node::before { width: calc(${v("eq-node-size")} + ${v("control-gap")} * 2); height: calc(${v("eq-node-size")} + ${v("control-gap")} * 2); }
+}
+.nc-eq-node:hover, .nc-eq-node[data-active="true"], .nc-eq-node[data-drag="true"] { z-index: 2; }
 .nc-eq-node:hover::after, .nc-eq-node[data-active="true"]::after { transform: scale(1); }
 .nc-eq-node[data-drag="true"] { cursor: grabbing; }
 .nc-eq-node:focus-visible { box-shadow: 0 0 0 calc(${v("hairline")} * 2) ${v("eq-graph-bg")}, 0 0 0 calc(${v("hairline")} * 2 + ${v("focus-width")}) ${v("focus-ring")}; }
