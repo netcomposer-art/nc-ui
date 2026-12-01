@@ -106,6 +106,17 @@ test("ARIA's Magma (Peter, 2026-11-06: \"do Magma\"): one value, 3:1 on the ligh
   assert.ok(contrastRatio(d['instrument-aria'], d['surface-page']) >= 4.5);
 });
 
+test("VANE's Indigo (Peter, 2026-12-01, option B): 3:1 on the lightest light module, 4.5:1 on the dark title band", async () => {
+  const { semantic, themes } = await import('../dist/tokens.js');
+  const d = themes.dark.semantic;
+  assert.equal(semantic['instrument-vane'], '#3A2FB0');
+  assert.equal(d['instrument-vane'], '#8F86F0');
+  assert.ok(contrastRatio(semantic['instrument-vane'], '#F3F3F3') >= 3);
+  assert.ok(contrastRatio(semantic['instrument-vane'], semantic['surface-page']) >= 3);
+  assert.ok(contrastRatio(d['instrument-vane'], d['page-head-bg']) >= 4.5, `dark ${contrastRatio(d['instrument-vane'], d['page-head-bg'])}`);
+  assert.ok(contrastRatio(d['instrument-vane'], d['surface-page']) >= 4.5, `dark page ${contrastRatio(d['instrument-vane'], d['surface-page'])}`);
+});
+
 test("accents (Peter, 2026-11-06): each light value clears 3:1 on the lightest light module, each dark value 4.5:1 on the dark title band", async () => {
   const { semantic, themes } = await import('../dist/tokens.js');
   const d = themes.dark.semantic;

@@ -20,6 +20,7 @@
   --nc-ui-color-lucy-purple: #9B30FF;
   --nc-ui-color-calliope-pink: #FC409F;
   --nc-ui-color-aria-magma: #FF2A3D;
+  --nc-ui-color-vane-indigo: #3A2FB0;
   --nc-ui-color-looper-gray: #3F4448;
   --nc-ui-color-triki-charcoal: #2E2E2E;
   --nc-ui-color-nyx-amber: #BF8001;
@@ -450,6 +451,7 @@
   --nc-ui-instrument-nyx: var(--nc-ui-color-nyx-amber);
   --nc-ui-instrument-calliope: var(--nc-ui-color-calliope-pink);
   --nc-ui-instrument-looper: var(--nc-ui-color-looper-gray);
+  --nc-ui-instrument-vane: var(--nc-ui-color-vane-indigo);
   --nc-ui-instrument-aria: var(--nc-ui-color-aria-magma);
   --nc-ui-page-title-size: var(--nc-ui-font-size-xl);
   --nc-ui-page-title-tracking: var(--nc-ui-tracking-8);
@@ -546,6 +548,7 @@
   --nc-ui-color-olive-green: #9CA536;
   --nc-ui-color-lucy-purple: #B566FF;
   --nc-ui-color-calliope-pink: #FD7CBD;
+  --nc-ui-color-vane-indigo: #8F86F0;
   --nc-ui-color-looper-gray: #A9AFB4;
   --nc-ui-color-triki-charcoal: #BFBEBD;
   --nc-ui-color-nyx-amber: #FEAA02;
@@ -639,6 +642,7 @@
     --nc-ui-color-olive-green: #9CA536;
     --nc-ui-color-lucy-purple: #B566FF;
     --nc-ui-color-calliope-pink: #FD7CBD;
+    --nc-ui-color-vane-indigo: #8F86F0;
     --nc-ui-color-looper-gray: #A9AFB4;
     --nc-ui-color-triki-charcoal: #BFBEBD;
     --nc-ui-color-nyx-amber: #FEAA02;

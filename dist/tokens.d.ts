@@ -19,6 +19,7 @@ export declare const base: {
     readonly "lucy-purple": "#9B30FF";
     readonly "calliope-pink": "#FC409F";
     readonly "aria-magma": "#FF2A3D";
+    readonly "vane-indigo": "#3A2FB0";
     readonly "looper-gray": "#3F4448";
     readonly "triki-charcoal": "#2E2E2E";
     readonly "nyx-amber": "#BF8001";
@@ -464,6 +465,7 @@ export declare const semantic: {
   readonly "instrument-nyx": "#BF8001";
   readonly "instrument-calliope": "#FC409F";
   readonly "instrument-looper": "#3F4448";
+  readonly "instrument-vane": "#3A2FB0";
   readonly "instrument-aria": "#FF2A3D";
   readonly "page-title-size": "15px";
   readonly "page-title-tracking": ".28em";
@@ -918,6 +920,7 @@ export declare const vars: {
   readonly "instrument-nyx": "var(--nc-ui-instrument-nyx)";
   readonly "instrument-calliope": "var(--nc-ui-instrument-calliope)";
   readonly "instrument-looper": "var(--nc-ui-instrument-looper)";
+  readonly "instrument-vane": "var(--nc-ui-instrument-vane)";
   readonly "instrument-aria": "var(--nc-ui-instrument-aria)";
   readonly "page-title-size": "var(--nc-ui-page-title-size)";
   readonly "page-title-tracking": "var(--nc-ui-page-title-tracking)";
@@ -1163,6 +1166,7 @@ export declare const refs: {
   readonly "instrument-nyx": "color.nyx-amber";
   readonly "instrument-calliope": "color.calliope-pink";
   readonly "instrument-looper": "color.looper-gray";
+  readonly "instrument-vane": "color.vane-indigo";
   readonly "instrument-aria": "color.aria-magma";
   readonly "page-title-size": "font-size.xl";
   readonly "page-title-tracking": "tracking.8";
@@ -1207,6 +1211,7 @@ export declare const themes: {
       readonly "lucy-purple": "#9B30FF";
       readonly "calliope-pink": "#FC409F";
       readonly "aria-magma": "#FF2A3D";
+      readonly "vane-indigo": "#3A2FB0";
       readonly "looper-gray": "#3F4448";
       readonly "triki-charcoal": "#2E2E2E";
       readonly "nyx-amber": "#BF8001";
@@ -1493,6 +1498,7 @@ export declare const themes: {
       readonly "instrument-nyx": "#BF8001";
       readonly "instrument-calliope": "#FC409F";
       readonly "instrument-looper": "#3F4448";
+      readonly "instrument-vane": "#3A2FB0";
       readonly "instrument-aria": "#FF2A3D";
       readonly "page-title-size": "15px";
       readonly "page-title-tracking": ".28em";
@@ -1597,6 +1603,7 @@ export declare const themes: {
       readonly "lucy-purple": "#B566FF";
       readonly "calliope-pink": "#FD7CBD";
       readonly "aria-magma": "#FF2A3D";
+      readonly "vane-indigo": "#8F86F0";
       readonly "looper-gray": "#A9AFB4";
       readonly "triki-charcoal": "#BFBEBD";
       readonly "nyx-amber": "#FEAA02";
@@ -1883,6 +1890,7 @@ export declare const themes: {
       readonly "instrument-nyx": "#FEAA02";
       readonly "instrument-calliope": "#FD7CBD";
       readonly "instrument-looper": "#A9AFB4";
+      readonly "instrument-vane": "#8F86F0";
       readonly "instrument-aria": "#FF2A3D";
       readonly "page-title-size": "15px";
       readonly "page-title-tracking": ".28em";

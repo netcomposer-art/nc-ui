@@ -97,6 +97,8 @@ const PAIRS = [
   ['instrument-calliope', 'surface-page', 3, 'CALLIOPE active pad edge, tab and chip dot'],
   ['instrument-aria', 'page-head-bg', 4.5, 'ARIA title'],
   ['instrument-aria', 'surface-page', 3, 'ARIA live marks, tab and chip dot'],
+  ['instrument-vane', 'page-head-bg', 4.5, 'VANE title'],
+  ['instrument-vane', 'surface-page', 3, 'VANE bar lines, Level, tab dot'],
   ['strip-hacks-text', 'module-bg-stack-1', 3, 'Hacks label (3:1 by request, as in light)'],
   ['fader-cap', 'strip-bg', 3, 'fader cap'],
   ['fader-cap-master', 'strip-bg', 3, 'master fader cap'],
