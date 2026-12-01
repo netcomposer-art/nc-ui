@@ -733,7 +733,11 @@ export interface StripAddControl {
   label: string;
   /** The select's accessible name and first line ("Add instrument"). */
   ariaLabel?: string;
-  options: { value: string; label: string; disabled?: boolean }[];
+  /**
+   * What can be added. `group`: options with the same group sit under it as a heading (an optgroup), in the order the
+   * groups first appear; options without one come first, under no heading.
+   */
+  options: { value: string; label: string; disabled?: boolean; group?: string }[];
   onAdd: (value: string) => void;
 }
 /** One Move: an icon button (16-unit paths), its words for screen readers and its hint. */

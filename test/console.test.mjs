@@ -267,6 +267,40 @@ test("strip: remove × and the typed readout (click opens, Enter commits, Escape
   mod.el.remove();
 });
 
+test("strip add: options with a group sit under it as a heading, after the ungrouped ones", () => {
+  installDom();
+  const def = {
+    id: "groups",
+    title: "Mix",
+    sections: [
+      {
+        id: "strips",
+        label: "Channels",
+        controls: [
+          {
+            type: "stripAdd",
+            id: "add",
+            label: "Add",
+            options: [
+              { value: "arp", label: "Arp", group: "Modules" },
+              { value: "synth", label: "Synth" },
+              { value: "looper", label: "Looper", group: "Modules" },
+            ],
+            onAdd: () => {},
+          },
+        ],
+      },
+    ],
+  };
+  const mod = defineModule(def, "nc-ui.test.groups");
+  document.body.append(mod.el);
+  const select = mod.el.querySelector(".nc-strip-add select");
+  const top = [...select.children].map((c) => (c.tagName === "OPTGROUP" ? `[${c.getAttribute("label")}]` : c.value));
+  assert.deepEqual(top, ["", "synth", "[Modules]"]);
+  assert.deepEqual([...select.querySelectorAll("optgroup option")].map((o) => o.value), ["arp", "looper"]);
+  mod.el.remove();
+});
+
 test("console: an optional meters area after the FX, left of the master; its own row on phones", () => {
   const meters = { id: "meters", area: "meters", label: "Meters", controls: [{ type: "label", id: "vu", text: "VU" }] };
   const mod = defineModule({

@@ -1990,16 +1990,27 @@ function patchStripAdd(node, control) {
   if (!(select instanceof HTMLSelectElement)) return;
   select.setAttribute("aria-label", control.ariaLabel ?? control.label);
   const want = [{ value: "", label: control.ariaLabel ?? control.label, disabled: true }, ...control.options];
-  const have = [...select.options].map((o) => `${o.value}|${o.textContent}|${o.disabled}`).join(",");
-  const next = want.map((o) => `${o.value}|${o.label}|${o.disabled === true}`).join(",");
+  const groupOf = (o) => (o.parentElement?.tagName === "OPTGROUP" ? o.parentElement.getAttribute("label") : "");
+  const have = [...select.querySelectorAll("option")].map((o) => `${o.value}|${o.textContent}|${o.disabled}|${groupOf(o)}`).join(",");
+  const next = want.map((o) => `${o.value}|${o.label}|${o.disabled === true}|${o.group ?? ""}`).join(",");
   if (have === next) return;
+  const make = (o) => {
+    const option = document.createElement("option");
+    option.value = o.value;
+    option.textContent = o.label;
+    option.disabled = o.disabled === true;
+    return option;
+  };
+  // Ungrouped first, then each group under its heading, in the order the groups first appear.
+  const groups = new Map();
+  for (const o of want) if (o.group) groups.set(o.group, [...(groups.get(o.group) ?? []), o]);
   select.replaceChildren(
-    ...want.map((o) => {
-      const option = document.createElement("option");
-      option.value = o.value;
-      option.textContent = o.label;
-      option.disabled = o.disabled === true;
-      return option;
+    ...want.filter((o) => !o.group).map(make),
+    ...[...groups].map(([name, list]) => {
+      const og = document.createElement("optgroup");
+      og.setAttribute("label", name);
+      og.append(...list.map(make));
+      return og;
     }),
   );
   rewind(select);
