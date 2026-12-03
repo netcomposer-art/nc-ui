@@ -26,6 +26,7 @@ const CSS = `
 .nc-ui-hit-shape [data-nc-hit-grid]{stroke:var(--nc-ui-divider,#D2D2D2);stroke-width:1;vector-effect:non-scaling-stroke}
 .nc-ui-hit-shape [data-nc-hit-curve]{fill:none;stroke:var(--nc-ui-text-sub,#5E5E5E);stroke-width:1.5;vector-effect:non-scaling-stroke}
 .nc-ui-hit-shape [data-nc-hit-ticks]{fill:var(--nc-ui-instrument-petra,#0A94D6)}
+.nc-ui-hit-shape [data-nc-hit-marks]{fill:var(--nc-ui-hit-mark,var(--nc-ui-text,#242424))}
 .nc-ui-hit-shape [data-nc-hit-caption]{font-size:var(--nc-ui-font-size-2xs,11px);color:var(--nc-ui-text-sub,#595959)}
 `;
 
@@ -49,6 +50,7 @@ function ensureStyle(doc) {
  *   shape: { shape: "hit" | "step", decay: number, velocity: number, step: "random" | "up" | "up-down", steps: number },
  *   onChange: (shape: { shape: "hit" | "step", decay: number, velocity: number, step: "random" | "up" | "up-down", steps: number }) => void,
  *   voice?: string,
+ *   markColor?: string,
  *   doc?: Document,
  * }} options
  */
@@ -59,6 +61,7 @@ export function createHitShape(options) {
   const el = doc.createElement("div");
   el.className = "nc-ui-hit-shape";
   el.dataset.ncHitShape = options.id;
+  if (options.markColor) el.style.setProperty("--nc-ui-hit-mark", options.markColor);
 
   const word = (text) => {
     const s = doc.createElement("span");
@@ -153,7 +156,9 @@ export function createHitShape(options) {
   curve.dataset.ncHitCurve = "";
   const ticks = doc.createElementNS(SVG, "g");
   ticks.dataset.ncHitTicks = "";
-  svg.append(grid, curve, ticks);
+  const marks = doc.createElementNS(SVG, "g");
+  marks.dataset.ncHitMarks = "";
+  svg.append(grid, curve, ticks, marks);
   const caption = doc.createElement("span");
   caption.dataset.ncHitCaption = "";
 
@@ -183,10 +188,11 @@ export function createHitShape(options) {
     },
     /**
      * One bar from `barStart` (4 beats): the drum's hits as ticks, and `valueAt(beat)` (Hit 0…1, Step −1…1) as a line.
-     * `key` changes when the hits or the shape do; the same key draws nothing.
+     * `key` changes when the hits or the shape do; the same key draws nothing. `notes` (optional): the notes the row
+     * moves, as dots at their beats, higher the more the row gives them (`value` 0…1).
      */
-    plot(hits, barStart, valueAt, key) {
-      const k = `${key}|${barStart}|${shape.shape}|${shape.decay}|${shape.velocity}|${shape.step}|${shape.steps}`;
+    plot(hits, barStart, valueAt, key, notes) {
+      const k = `${key}|${barStart}|${shape.shape}|${shape.decay}|${shape.velocity}|${shape.step}|${shape.steps}|${notes ? notes.length : -1}`;
       if (k === plotted) return;
       plotted = k;
       const step = shape.shape === "step";
@@ -207,6 +213,15 @@ export function createHitShape(options) {
           r.setAttribute("width", "2.5");
           r.setAttribute("height", String(tall));
           return r;
+        }),
+      );
+      marks.replaceChildren(
+        ...(notes ?? []).map((n) => {
+          const c = doc.createElementNS(SVG, "circle");
+          c.setAttribute("cx", (((n.beat - barStart) / 4) * 400).toFixed(1));
+          c.setAttribute("cy", (44 - Math.max(0, Math.min(1, n.value)) * 36).toFixed(1));
+          c.setAttribute("r", "2.6");
+          return c;
         }),
       );
       const name = options.voice ?? "drum";

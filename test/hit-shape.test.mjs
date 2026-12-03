@@ -37,4 +37,6 @@ test("hit-shape: the plot draws the bar's hits and the row's line, once per key"
   const before = calls;
   h.plot([], 4, () => 0, 1);
   assert.equal(calls, before);
+  h.plot([], 4, () => 0, 2, [{ beat: 4, value: 1 }, { beat: 4.25, value: 0.5 }]);
+  assert.equal(h.el.querySelectorAll("[data-nc-hit-marks] circle").length, 2);
 });

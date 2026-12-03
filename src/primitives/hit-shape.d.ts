@@ -13,6 +13,8 @@ export interface HitShapeOptions {
   onChange(shape: HitShapeValue): void;
   /** The drum's name, for the plot's caption ("Kick"). */
   voice?: string;
+  /** The notes' dots in the plot (a CSS colour, e.g. an instrument token); default the text colour. */
+  markColor?: string;
   doc?: Document;
 }
 export interface HitShapeHandle {
@@ -23,6 +25,7 @@ export interface HitShapeHandle {
     barStart: number,
     valueAt: (beat: number) => number,
     key: string | number,
+    notes?: readonly { beat: number; value: number }[],
   ): void;
 }
 /** Hit's Decays: [beats, label]. */
