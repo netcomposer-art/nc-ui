@@ -55,6 +55,10 @@
       "types": "./src/primitives/taper.d.ts",
       "import": "./src/primitives/taper.js"
     },
+    "./hit-shape": {
+      "types": "./src/primitives/hit-shape.d.ts",
+      "import": "./src/primitives/hit-shape.js"
+    },
     "./envelope": {
       "types": "./src/primitives/envelope.d.ts",
       "import": "./src/primitives/envelope.js"
