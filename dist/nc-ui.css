@@ -3346,6 +3346,13 @@ html[data-nc-hosted] .nc-step-editor[data-placement="sheet"] { bottom: var(--nc-
    smaller and wrapping; it never takes the pointer, so it can't block the control under it. No motion. */
 [data-nc-help] { cursor: help; }
 [data-nc-help]:hover { text-decoration: underline dotted; text-underline-offset: 0.2em; }
+/* The EQ graph carries help text on its plot and every dot, and the "?" above read as "not something to drag" (Peter,
+   2026-12-04). The dots show a hand (closed while dragged), the plot the plain arrow; the help still shows on hover. A
+   locked graph keeps its zoom-in plot and inert dots. */
+.nc-eq[data-nc-help]:not([data-locked]) .nc-eq-plot { cursor: default; }
+.nc-eq-node[data-nc-help] { cursor: grab; }
+.nc-eq-node[data-nc-help][data-drag="true"] { cursor: grabbing; }
+.nc-eq[data-locked] .nc-eq-node[data-nc-help] { cursor: inherit; }
 .nc-ui-help {
   position: fixed;
   z-index: 6;
