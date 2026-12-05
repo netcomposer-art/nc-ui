@@ -20,6 +20,10 @@
   --nc-ui-color-calliope-pink: #FC409F;
   --nc-ui-color-aria-magma: #FF2A3D;
   --nc-ui-color-vane-indigo: #3A2FB0;
+  --nc-ui-color-layers-slate: #6282AD;
+  --nc-ui-color-layers-mauve: #9A7096;
+  --nc-ui-color-layers-clay: #A87062;
+  --nc-ui-color-layers-sand: #987B4B;
   --nc-ui-color-ramp-1: #B5B5B5;
   --nc-ui-color-ramp-2: #9E9E9E;
   --nc-ui-color-ramp-3: #878787;
@@ -466,6 +470,10 @@
   --nc-ui-slider-ramp-7: var(--nc-ui-color-ramp-7);
   --nc-ui-instrument-vane: var(--nc-ui-color-vane-indigo);
   --nc-ui-instrument-aria: var(--nc-ui-color-aria-magma);
+  --nc-ui-layer-1: var(--nc-ui-color-layers-slate);
+  --nc-ui-layer-2: var(--nc-ui-color-layers-mauve);
+  --nc-ui-layer-3: var(--nc-ui-color-layers-clay);
+  --nc-ui-layer-4: var(--nc-ui-color-layers-sand);
   --nc-ui-page-title-size: var(--nc-ui-font-size-xl);
   --nc-ui-page-title-tracking: var(--nc-ui-tracking-8);
   --nc-ui-page-sub-size: var(--nc-ui-font-size-lg);
@@ -562,6 +570,10 @@
   --nc-ui-color-lucy-purple: #B566FF;
   --nc-ui-color-calliope-pink: #FD7CBD;
   --nc-ui-color-vane-indigo: #8F86F0;
+  --nc-ui-color-layers-slate: #87A7D0;
+  --nc-ui-color-layers-mauve: #BE95BA;
+  --nc-ui-color-layers-clay: #CC9587;
+  --nc-ui-color-layers-sand: #BCA072;
   --nc-ui-color-ramp-1: #5C5C5C;
   --nc-ui-color-ramp-2: #707070;
   --nc-ui-color-ramp-3: #868686;
@@ -663,6 +675,10 @@
     --nc-ui-color-lucy-purple: #B566FF;
     --nc-ui-color-calliope-pink: #FD7CBD;
     --nc-ui-color-vane-indigo: #8F86F0;
+    --nc-ui-color-layers-slate: #87A7D0;
+    --nc-ui-color-layers-mauve: #BE95BA;
+    --nc-ui-color-layers-clay: #CC9587;
+    --nc-ui-color-layers-sand: #BCA072;
     --nc-ui-color-ramp-1: #5C5C5C;
     --nc-ui-color-ramp-2: #707070;
     --nc-ui-color-ramp-3: #868686;
