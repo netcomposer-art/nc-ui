@@ -20,6 +20,10 @@ export declare const base: {
     readonly "calliope-pink": "#FC409F";
     readonly "aria-magma": "#FF2A3D";
     readonly "vane-indigo": "#3A2FB0";
+    readonly "layers-slate": "#6282AD";
+    readonly "layers-mauve": "#9A7096";
+    readonly "layers-clay": "#A87062";
+    readonly "layers-sand": "#987B4B";
     readonly "ramp-1": "#B5B5B5";
     readonly "ramp-2": "#9E9E9E";
     readonly "ramp-3": "#878787";
@@ -481,6 +485,10 @@ export declare const semantic: {
   readonly "slider-ramp-7": "#2C2C2C";
   readonly "instrument-vane": "#3A2FB0";
   readonly "instrument-aria": "#FF2A3D";
+  readonly "layer-1": "#6282AD";
+  readonly "layer-2": "#9A7096";
+  readonly "layer-3": "#A87062";
+  readonly "layer-4": "#987B4B";
   readonly "page-title-size": "15px";
   readonly "page-title-tracking": ".28em";
   readonly "page-sub-size": "14px";
@@ -943,6 +951,10 @@ export declare const vars: {
   readonly "slider-ramp-7": "var(--nc-ui-slider-ramp-7)";
   readonly "instrument-vane": "var(--nc-ui-instrument-vane)";
   readonly "instrument-aria": "var(--nc-ui-instrument-aria)";
+  readonly "layer-1": "var(--nc-ui-layer-1)";
+  readonly "layer-2": "var(--nc-ui-layer-2)";
+  readonly "layer-3": "var(--nc-ui-layer-3)";
+  readonly "layer-4": "var(--nc-ui-layer-4)";
   readonly "page-title-size": "var(--nc-ui-page-title-size)";
   readonly "page-title-tracking": "var(--nc-ui-page-title-tracking)";
   readonly "page-sub-size": "var(--nc-ui-page-sub-size)";
@@ -1196,6 +1208,10 @@ export declare const refs: {
   readonly "slider-ramp-7": "color.ramp-7";
   readonly "instrument-vane": "color.vane-indigo";
   readonly "instrument-aria": "color.aria-magma";
+  readonly "layer-1": "color.layers-slate";
+  readonly "layer-2": "color.layers-mauve";
+  readonly "layer-3": "color.layers-clay";
+  readonly "layer-4": "color.layers-sand";
   readonly "page-title-size": "font-size.xl";
   readonly "page-title-tracking": "tracking.8";
   readonly "page-sub-size": "font-size.lg";
@@ -1240,6 +1256,10 @@ export declare const themes: {
       readonly "calliope-pink": "#FC409F";
       readonly "aria-magma": "#FF2A3D";
       readonly "vane-indigo": "#3A2FB0";
+      readonly "layers-slate": "#6282AD";
+      readonly "layers-mauve": "#9A7096";
+      readonly "layers-clay": "#A87062";
+      readonly "layers-sand": "#987B4B";
       readonly "ramp-1": "#B5B5B5";
       readonly "ramp-2": "#9E9E9E";
       readonly "ramp-3": "#878787";
@@ -1542,6 +1562,10 @@ export declare const themes: {
       readonly "slider-ramp-7": "#2C2C2C";
       readonly "instrument-vane": "#3A2FB0";
       readonly "instrument-aria": "#FF2A3D";
+      readonly "layer-1": "#6282AD";
+      readonly "layer-2": "#9A7096";
+      readonly "layer-3": "#A87062";
+      readonly "layer-4": "#987B4B";
       readonly "page-title-size": "15px";
       readonly "page-title-tracking": ".28em";
       readonly "page-sub-size": "14px";
@@ -1646,6 +1670,10 @@ export declare const themes: {
       readonly "calliope-pink": "#FD7CBD";
       readonly "aria-magma": "#FF2A3D";
       readonly "vane-indigo": "#8F86F0";
+      readonly "layers-slate": "#87A7D0";
+      readonly "layers-mauve": "#BE95BA";
+      readonly "layers-clay": "#CC9587";
+      readonly "layers-sand": "#BCA072";
       readonly "ramp-1": "#5C5C5C";
       readonly "ramp-2": "#707070";
       readonly "ramp-3": "#868686";
@@ -1948,6 +1976,10 @@ export declare const themes: {
       readonly "slider-ramp-7": "#E0E0E0";
       readonly "instrument-vane": "#8F86F0";
       readonly "instrument-aria": "#FF2A3D";
+      readonly "layer-1": "#87A7D0";
+      readonly "layer-2": "#BE95BA";
+      readonly "layer-3": "#CC9587";
+      readonly "layer-4": "#BCA072";
       readonly "page-title-size": "15px";
       readonly "page-title-tracking": ".28em";
       readonly "page-sub-size": "14px";
