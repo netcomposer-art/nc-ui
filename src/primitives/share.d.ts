@@ -11,7 +11,8 @@ export type ShareFormat =
   | "netcomposer.rhythm"
   | "netcomposer.bass"
   | "netcomposer.nyx"
-  | "netcomposer.calliope";
+  | "netcomposer.calliope"
+  | "netcomposer.layers";
 
 export interface ShareEnvelope {
   v: 1;

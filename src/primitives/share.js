@@ -26,6 +26,8 @@ export const SHARE_PAGES = Object.freeze({
   "netcomposer.bass": "/bass/",
   "netcomposer.nyx": "/nyx/",
   "netcomposer.calliope": "/calliope/",
+  // Layers' stacks (Peter, 2026-12-05: "Layers needs presets"): who plays, at what octave, keys and level.
+  "netcomposer.layers": "/layers/",
 });
 
 const NAME_MAX = 80;

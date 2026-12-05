@@ -112,6 +112,7 @@ test("every shareable format has a page", () => {
   assert.deepEqual(Object.keys(SHARE_PAGES).sort(), [
     "netcomposer.bass",
     "netcomposer.calliope",
+    "netcomposer.layers",
     "netcomposer.nyx",
     "netcomposer.rhythm",
     "netcomposer.synth",
