@@ -35,8 +35,12 @@ export interface PresetLibraryOptions {
   };
   /** Copy link (instrument links): make and copy the link; throws with a sentence when it can't. */
   copyLink?(envelope: ShareEnvelope, rec: PresetRecord): Promise<void>;
-  /** Import a library file; the line to show. */
-  importFile?(text: string): Promise<string>;
+  /** Import a file (a library export, or the instrument's own older file); the line to show. `name`: the file's name. */
+  importFile?(text: string, name?: string): Promise<string>;
+  /** The Import picker's file types (default ".json,application/json"), e.g. ".rhythm,.json". */
+  importAccept?: string;
+  /** false: no Save as… under the list (the instrument shows Save and Save as… under the sound's name). Default true. */
+  saveAsButton?: boolean;
   /** Export the library; the line to show. */
   exportFile?(): string;
 }

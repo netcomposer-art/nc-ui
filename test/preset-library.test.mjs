@@ -130,3 +130,30 @@ test("opening a NEW shared one marks it seen; ‹ › step through the list as s
   assert.equal(lib.step(1).id, "f1", "wraps");
   assert.deepEqual(loaded.slice(-2), ["f2", "f1"]);
 });
+
+test("saveAsButton false leaves the list's Save as… out; importAccept sets the picker's types (2026-12-06)", async () => {
+  const store = createPresetStore({ format: "netcomposer.synth", factory: [fac("f1", "Velvet Section", "Pads & Strings")], idb: null });
+  await store.ready;
+  const lib = createPresetLibrary({
+    store,
+    categories: CATS,
+    category: "Pads & Strings",
+    document,
+    onLoad: () => {},
+    capture: () => ({ format: "netcomposer.synth", fv: 3, data: {} }),
+    saveAsButton: false,
+    importAccept: ".rhythm,.json",
+    importFile: async () => "ok",
+  });
+  document.body.replaceChildren(lib.el);
+  assert.equal(lib.el.querySelector('[data-nc-id="preset-save-as"]'), null);
+  assert.ok(lib.el.querySelector('[data-nc-id="preset-import"]'));
+  assert.equal(lib.el.querySelector('input[type="file"]').getAttribute("accept"), ".rhythm,.json");
+  lib.saveAs();
+  assert.ok(lib.el.querySelector('[data-nc-id="preset-sheet"]'), "Save as… still opens from the instrument");
+});
+
+test("the list's Save as… stays by default", async () => {
+  const { lib } = await setup();
+  assert.ok(q(lib, "preset-save-as"));
+});
