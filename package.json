@@ -75,6 +75,10 @@
       "types": "./src/primitives/presets.d.ts",
       "import": "./src/primitives/presets.js"
     },
+    "./preset-folder": {
+      "types": "./src/primitives/preset-folder.d.ts",
+      "import": "./src/primitives/preset-folder.js"
+    },
     "./preset-library": {
       "types": "./src/primitives/preset-library.d.ts",
       "import": "./src/primitives/preset-library.js"

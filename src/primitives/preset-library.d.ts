@@ -43,6 +43,8 @@ export interface PresetLibraryOptions {
   saveAsButton?: boolean;
   /** Export the library; the line to show. */
   exportFile?(): string;
+  /** Your folder on this computer (createPresetFolder): its card, its name and the folder mark on rows. */
+  folder?: import("./preset-folder.js").PresetFolder;
 }
 
 export interface PresetLibrary {

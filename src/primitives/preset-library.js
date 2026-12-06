@@ -70,6 +70,21 @@ export const PRESET_LIBRARY_CSS = `
   border: var(--nc-ui-border-hairline) solid var(--nc-ui-divider); border-radius: var(--nc-ui-radius-xs); background: none; color: var(--nc-ui-text-sub); padding: 0; }
 .nc-pl-pads button[data-full] { color: var(--nc-ui-text); border-color: var(--nc-ui-text-sub); }
 .nc-pl-pads button[aria-pressed="true"] { background: var(--nc-ui-text); color: var(--nc-ui-surface-page); border-color: var(--nc-ui-text); }
+.nc-pl-folder { display: flex; gap: var(--nc-ui-space-12); align-items: flex-start; padding: var(--nc-ui-space-12) var(--nc-ui-space-16);
+  margin-bottom: var(--nc-ui-space-12); border: var(--nc-ui-border-hairline) solid var(--nc-ui-divider); border-radius: var(--nc-ui-radius-xs);
+  background: var(--nc-ui-surface-raised); }
+.nc-pl-folder > div { display: flex; flex-direction: column; gap: var(--nc-ui-space-4); min-width: 0; }
+.nc-pl-folder strong { font-size: var(--nc-ui-font-size-sm); font-weight: var(--nc-ui-font-weight-bold); }
+.nc-pl-folder p { margin: 0; font-size: var(--nc-ui-font-size-2xs); color: var(--nc-ui-text-sub); }
+.nc-pl-folder .nc-pl-acts { margin-top: var(--nc-ui-space-6); }
+.nc-pl-ico { flex: none; width: var(--nc-ui-space-16); height: var(--nc-ui-space-12); vertical-align: -1px; }
+.nc-pl-folder > .nc-pl-ico { width: var(--nc-ui-space-24); height: var(--nc-ui-space-20); margin-top: var(--nc-ui-space-2); }
+.nc-pl-where { display: inline-flex; align-items: center; gap: var(--nc-ui-space-6); margin-left: auto; font-family: var(--nc-ui-font-readout);
+  font-size: var(--nc-ui-font-size-2xs); color: var(--nc-ui-text-sub); }
+.nc-pl-link { all: unset; cursor: pointer; font-size: var(--nc-ui-font-size-2xs); color: var(--nc-ui-text); text-decoration: underline;
+  text-underline-offset: var(--nc-ui-space-2); padding: var(--nc-ui-space-4) var(--nc-ui-space-2); }
+.nc-pl-link:focus-visible { outline: var(--nc-ui-focus-width) solid var(--nc-ui-focus-ring); }
+.nc-pl-meta { display: inline-flex; align-items: center; gap: var(--nc-ui-space-6); }
 .nc-pl-acts { display: flex; gap: var(--nc-ui-space-8); flex-wrap: wrap; margin-top: var(--nc-ui-space-12); }
 .nc-pl-btn { font: inherit; font-size: var(--nc-ui-font-size-2xs); letter-spacing: var(--nc-ui-label-tracking); text-transform: uppercase;
   font-weight: var(--nc-ui-font-weight-bold); padding: 0 var(--nc-ui-space-12); min-height: var(--nc-ui-space-32); cursor: pointer;
@@ -282,7 +297,12 @@ export function createPresetLibrary(opts) {
         ),
         rec.by && rec.source !== "factory" ? h("span", { class: "nc-pl-by" }, `by ${rec.by}`) : null,
       ),
-      h("span", { class: "nc-pl-meta" }, state.search || state.category === null ? rec.category : rec.source === "factory" ? "Factory" : rec.source === "mine" ? "Mine" : "Shared"),
+      h(
+        "span",
+        { class: "nc-pl-meta" },
+        rec.file && opts.folder?.state === "on" ? folderIcon("In your folder") : null,
+        state.search || state.category === null ? rec.category : rec.source === "factory" ? "Factory" : rec.source === "mine" ? "Mine" : "Shared",
+      ),
       h(
         "button",
         {
@@ -394,6 +414,62 @@ export function createPresetLibrary(opts) {
     );
   }
 
+  // ------------------------------------------------------------------ your folder (preset-folder.js, 2026-12-06)
+  function folderIcon(label) {
+    const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 36 30");
+    svg.setAttribute("class", "nc-pl-ico");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2.4");
+    if (label) {
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", label);
+    } else svg.setAttribute("aria-hidden", "true");
+    const p = doc.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", "M2 5.5a2.5 2.5 0 0 1 2.5-2.5h9l3.5 4h14.5A2.5 2.5 0 0 1 34 9.5v16a2.5 2.5 0 0 1-2.5 2.5h-27A2.5 2.5 0 0 1 2 25.5z");
+    svg.append(p);
+    return svg;
+  }
+  const found = (r, name) =>
+    r ? (r.added ? `Linked to ${name}. ${r.added} ${r.added === 1 ? "preset" : "presets"} found and added under Mine.` : `Linked to ${name}. Your presets are saved there now.`) : "";
+  async function linkFolder() {
+    const r = await opts.folder.link();
+    if (r) say(found(r, opts.folder.name));
+    paint();
+  }
+  function folderCard() {
+    const f = opts.folder;
+    if (!f) return null;
+    const card = (id, title, text, ...acts) =>
+      h("section", { class: "nc-pl-folder", "data-nc-id": id, "aria-label": title }, folderIcon(null), h("div", {}, h("strong", {}, title), h("p", {}, text), h("div", { class: "nc-pl-acts" }, ...acts)));
+    const btn = (id, text, run, quiet) => h("button", { type: "button", class: "nc-pl-btn", "data-quiet": quiet || null, "data-nc-id": id, onclick: run }, text);
+    if (f.state === "ask")
+      return card("preset-folder-ask", `${f.name || "Your folder"} is one click away`, "Chrome asks again after it restarts. Your presets play meanwhile from the copy kept in this browser.",
+        btn("preset-folder-reconnect", "Reconnect", async () => {
+          if (await f.reconnect()) say(`${f.name} is back.`);
+          paint();
+        }));
+    if (f.notNow) return null;
+    if (f.state === "none")
+      return card("preset-folder-invite", "Keep your presets in a folder on this computer", "Choose the folder you already save to, or make a new one. Every preset in it shows up here, and everything you save goes into it, as files you can back up, sync and share.",
+        btn("preset-folder-choose", "Choose folder…", () => linkFolder()),
+        btn("preset-folder-not-now", "Not now", () => f.setNotNow(true), true));
+    if (f.state === "unsupported") {
+      const dirIn = h("input", { type: "file", webkitdirectory: true, multiple: true, hidden: true });
+      dirIn.addEventListener("change", async () => {
+        const n = await f.importFiles([...(dirIn.files ?? [])]);
+        say(n ? `${n} ${n === 1 ? "preset" : "presets"} added under Mine.` : "No presets for this instrument in that folder.");
+        paint();
+      });
+      return card("preset-folder-add", "Add presets from a folder", "Linking a folder works in Chrome and Edge. Here, choose a folder to add its presets once. Presets you save after that stay in this browser: Export copies them out.",
+        btn("preset-folder-add-files", "Add from a folder…", () => dirIn.click()),
+        btn("preset-folder-not-now", "Not now", () => f.setNotNow(true), true),
+        dirIn);
+    }
+    return null;
+  }
+
   function paint() {
     const focusId = doc.activeElement && el.contains(doc.activeElement) ? doc.activeElement.getAttribute("data-nc-id") : null;
     const all = store.list();
@@ -470,6 +546,7 @@ export function createPresetLibrary(opts) {
     });
     const parts = [
       h("div", { class: "nc-pl-hd" }, h("span", { class: "nc-pl-h" }, "Library"), h("span", { class: "nc-pl-hint" }, `${all.length} ${noun}`)),
+      folderCard(),
       h(
         "div",
         { class: "nc-pl-grid2" },
@@ -490,6 +567,16 @@ export function createPresetLibrary(opts) {
             opts.importFile ? h("button", { type: "button", class: "nc-pl-btn", "data-quiet": true, "data-nc-id": "preset-import", onclick: () => fileIn.click() }, "Import") : null,
             opts.exportFile ? h("button", { type: "button", class: "nc-pl-btn", "data-quiet": true, "data-nc-id": "preset-export", onclick: () => say(opts.exportFile()) }, "Export") : null,
             fileIn,
+            opts.folder?.state === "on"
+              ? h(
+                  "span",
+                  { class: "nc-pl-where", "data-nc-id": "preset-folder-name" },
+                  folderIcon(null),
+                  opts.folder.name,
+                  h("button", { type: "button", class: "nc-pl-link", "data-nc-id": "preset-folder-change", onclick: () => linkFolder() }, "Change"),
+                  h("button", { type: "button", class: "nc-pl-link", "data-nc-id": "preset-folder-unlink", onclick: async () => (await opts.folder.unlink(), say("Unlinked. Your presets stay here, in this browser.")) }, "Unlink"),
+                )
+              : null,
           ),
       h("div", { class: "nc-pl-msg", role: "status" }, state.msg),
     ];
@@ -500,6 +587,7 @@ export function createPresetLibrary(opts) {
   }
 
   store.onChange(() => paint());
+  opts.folder?.onChange(() => paint());
   paint();
   return {
     el,
