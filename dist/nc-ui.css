@@ -3360,7 +3360,16 @@ html[data-nc-hosted] .nc-step-editor[data-placement="sheet"] { bottom: var(--nc-
 }
 /* nc-ui help (installHelpTips): a label's description, shown when the pointer rests on it. The toast's dark slab,
    smaller and wrapping; it never takes the pointer, so it can't block the control under it. No motion. */
-[data-nc-help] { cursor: help; }
+/* No help cursor: the "?" over every control was annoying and distracting (Peter, 2026-12-05). Each element keeps its
+   own cursor; the dotted underline on hover says there is help, and the words come after the pointer rests. Apps built
+   with an older kit still carry the help cursor in their fallback layer: this rule (unlayered in the live sheet, no
+   specificity, so any control's own cursor still wins) puts the plain arrow back over them. */
+:where([data-nc-help]:not(a, button, input, select, textarea, [role="button"], [role="slider"], [contenteditable])) {
+  cursor: default;
+}
+:where(input[data-nc-help], textarea[data-nc-help]) {
+  cursor: auto;
+}
 [data-nc-help]:hover { text-decoration: underline dotted; text-underline-offset: 0.2em; }
 /* The EQ graph carries help text on its plot and every dot, and the "?" above read as "not something to drag" (Peter,
    2026-12-04). The dots show a hand (closed while dragged), the plot the plain arrow; the help still shows on hover. A

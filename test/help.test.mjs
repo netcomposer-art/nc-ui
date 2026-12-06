@@ -66,7 +66,8 @@ test('the kit styles the bubble from toast tokens and never lets it take the poi
   const rule = /\.nc-ui-help \{([^}]*)\}/.exec(css)?.[1] ?? '';
   assert.match(rule, /pointer-events: none/);
   assert.match(rule, /background: var\(--nc-ui-toast-bg/);
-  assert.match(css, /\[data-nc-help\] \{ cursor: help; \}/);
+  assert.doesNotMatch(css, /cursor: help/, 'no "?" cursor on help (Peter, 2026-12-05)');
+  assert.match(css, /:where\(\[data-nc-help\]:not\([^)]*\)\) \{\s*cursor: default;/, 'the arrow over help labels, under any control\'s own cursor');
   assert.match(css, /\.nc-field\[data-nc-slider\] > \.nc-label\[data-nc-help\] \{ position: relative; z-index: 1; \}/, 'slider labels sit above the hit band for a mouse');
 });
 
