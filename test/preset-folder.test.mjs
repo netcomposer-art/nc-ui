@@ -266,3 +266,22 @@ test("the library: invitation, Not now, the folder's name, Change and Unlink, th
   assert.equal(folder.state, "none");
   assert.ok(store.list().some((r) => r.name === "Marked"), "presets stay, in this browser");
 });
+
+test("extensions: PETRA writes .rhythm and reads .rhythm and .json; an older .rhythm saved in place keeps its type", async () => {
+  const root = fakeDir("TRIKI Presets");
+  root.put("old groove.rhythm", old(1));
+  root.put("ASTRID/x.txt", "no");
+  const store = createPresetStore({ format: "netcomposer.rhythm", idb: null });
+  const win = { showDirectoryPicker: async () => root, addEventListener() {}, document: { addEventListener() {} } };
+  const folder = createPresetFolder({ instrument: "PETRA", store, toFile, fromFile, defaultCategory: "Grooves", extensions: [".rhythm", ".json"], idb: null, win, local: null });
+  await folder.ready;
+  assert.deepEqual(await folder.link(), { found: 1, added: 1 });
+  const g = byName(store, "old groove");
+  assert.ok(g, "named by its file, without .rhythm");
+  await store.update(g.id, { data: { cutoff: 2 } });
+  assert.deepEqual(JSON.parse(root.at("old groove.rhythm")).settings, { cutoff: 2 }, "saved in place, still .rhythm");
+  await store.put(mineFrom({ format: "netcomposer.rhythm", data: { cutoff: 3 }, name: "Late Bap", category: "Grooves" }));
+  assert.ok(root.at("PETRA/Grooves/Late Bap.rhythm"));
+  await store.put(mineFrom({ format: "netcomposer.rhythm", data: { cutoff: 4 }, name: "Late Bap", category: "Grooves" }));
+  assert.ok(root.at("PETRA/Grooves/Late Bap 2.rhythm"));
+});

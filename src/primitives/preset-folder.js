@@ -111,16 +111,16 @@ async function readFile(root, path) {
   return (await dir.getFileHandle(parts.at(-1))).getFile();
 }
 
-/** Every .json file under `dir` (not Removed/ or dot folders), as { path, file }. */
-async function walk(dir, prefix = "", depth = 0, out = []) {
+/** Every file of one of `exts` under `dir` (not Removed/ or dot folders), as { path, file }. */
+async function walk(dir, exts, prefix = "", depth = 0, out = []) {
   if (depth > MAX_DEPTH) return out;
   for await (const [name, h] of dir.entries()) {
     if (name.startsWith(".")) continue;
     const path = prefix ? `${prefix}/${name}` : name;
     if (h.kind === "directory") {
       if (depth === 0 && name === REMOVED) continue;
-      await walk(h, path, depth + 1, out);
-    } else if (/\.json$/i.test(name)) {
+      await walk(h, exts, path, depth + 1, out);
+    } else if (exts.test(name)) {
       const file = await h.getFile();
       if (file.size <= MAX_FILE) out.push({ path, file });
     }
@@ -135,6 +135,7 @@ async function walk(dir, prefix = "", depth = 0, out = []) {
  *  - `fromFile(text, fileName)`: { data, fv?, name?, category?, tags?, by? } when the file is one of this instrument's
  *    presets, else null (never throws for a file that isn't).
  *  - `defaultCategory`: for a file outside a category folder that names none.
+ *  - `extensions`: the file types read, the first one written (default [".json"]; PETRA: [".rhythm", ".json"]).
  * It wraps the store's put, update and remove, so a Save, a Save as…, an Undo, a rename, a move to another category and
  * a delete reach the folder with no change in the instrument.
  */
@@ -144,11 +145,15 @@ export function createPresetFolder({
   toFile,
   fromFile,
   defaultCategory = "Other",
+  extensions = [".json"],
   idb = globalThis.indexedDB ?? null,
   win = globalThis,
   local = globalThis.localStorage ?? null,
 } = {}) {
   const handles = handleStore(idb);
+  const EXT = extensions[0];
+  const exts = new RegExp(`(${extensions.map((e) => e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})$`, "i");
+  const stem = (fileName) => fileName.replace(exts, "");
   const listeners = new Set();
   let root = null;
   /** "unsupported" | "none" | "ask" (linked, Chrome wants a click) | "on" */
@@ -189,13 +194,15 @@ export function createPresetFolder({
     const moved = prev && prev.category !== rec.category;
     const inPlace = rec.file && !moved && (!rec.file.startsWith(own) || categoryOf(rec.file) === rec.category);
     const dir = inPlace ? rec.file.split("/").slice(0, -1).join("/") : `${instrument}/${fileStem(rec.category)}`;
-    if (inPlace && !rec.file.startsWith(own) && rec.file.split("/").pop() === `${fileStem(rec.name)}.json`) return rec.file;
-    return `${dir ? `${dir}/` : ""}${fileStem(rec.name)}.json`;
+    const was = rec.file?.split("/").pop();
+    if (inPlace && !rec.file.startsWith(own) && stem(was) === fileStem(rec.name)) return rec.file;
+    return `${dir ? `${dir}/` : ""}${fileStem(rec.name)}${inPlace && was ? was.slice(stem(was).length) : EXT}`;
   };
   const taken = (path, id) => store.list().some((r) => r.id !== id && r.file === path);
   const freePath = async (path, id) => {
     let p = path;
-    for (let n = 2; (taken(p, id) || (await exists(root, p))) && n < 100; n++) p = path.replace(/\.json$/i, ` ${n}.json`);
+    const ext = path.slice(stem(path).length);
+    for (let n = 2; (taken(p, id) || (await exists(root, p))) && n < 100; n++) p = `${stem(path)} ${n}${ext}`;
     return p;
   };
 
@@ -222,7 +229,7 @@ export function createPresetFolder({
       const f = await readFile(root, path);
       const name = path.split("/").pop();
       let to = `${REMOVED}/${name}`;
-      for (let n = 2; (await exists(root, to)) && n < 1000; n++) to = `${REMOVED}/${name.replace(/\.json$/i, ` ${n}.json`)}`;
+      for (let n = 2; (await exists(root, to)) && n < 1000; n++) to = `${REMOVED}/${stem(name)} ${n}${name.slice(stem(name).length)}`;
       await writeText(root, to, await f.text());
       await removeFile(root, path);
     } catch {
@@ -255,7 +262,7 @@ export function createPresetFolder({
       await store.ready;
       let files;
       try {
-        files = await walk(root);
+        files = await walk(root, exts);
       } catch {
         await check();
         return null;
@@ -277,7 +284,7 @@ export function createPresetFolder({
       let added = 0;
       const rec = (s, r) => {
         const category = categoryOf(s.path) ?? s.parsed.category ?? r?.category ?? defaultCategory;
-        const name = s.path.split("/").pop().replace(/\.json$/i, "");
+        const name = stem(s.path.split("/").pop());
         return { category, name };
       };
       for (const s of seen) {
@@ -428,7 +435,7 @@ export function createPresetFolder({
       await store.ready;
       let added = 0;
       for (const f of files) {
-        if (!/\.json$/i.test(f.name) || f.size > MAX_FILE) continue;
+        if (!exts.test(f.name) || f.size > MAX_FILE) continue;
         let parsed = null;
         try {
           parsed = fromFile(await f.text(), f.name);
@@ -441,7 +448,7 @@ export function createPresetFolder({
         const inst = parts.indexOf(instrument);
         const category = (inst >= 0 && parts.length - inst >= 3 ? parts[inst + 1] : null) ?? parsed.category ?? defaultCategory;
         try {
-          await base.put(mineFrom({ format: store.format, fv: parsed.fv, data: parsed.data, name: f.name.replace(/\.json$/i, ""), category, tags: parsed.tags, by: parsed.by }));
+          await base.put(mineFrom({ format: store.format, fv: parsed.fv, data: parsed.data, name: stem(f.name), category, tags: parsed.tags, by: parsed.by }));
           added++;
         } catch {
           /* skip a bad one */

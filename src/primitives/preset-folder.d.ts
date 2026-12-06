@@ -19,6 +19,8 @@ export interface PresetFolderOptions {
   /** The preset in a file of this instrument's, or null. */
   fromFile(text: string, fileName: string): PresetFromFile | null;
   defaultCategory?: string;
+  /** The file types read; the first is the one written. Default [".json"]. */
+  extensions?: string[];
   idb?: IDBFactory | null;
   win?: Window | typeof globalThis;
   local?: Storage | null;
