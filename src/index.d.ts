@@ -460,8 +460,10 @@ export interface EqGraphBand {
   q: number;
   /** Dragging across (and Left/Right) moves its frequency. */
   moveHz?: boolean;
-  /** The wheel over it (and Page Up/Down) moves its Q. */
+  /** The wheel over it (Page Up/Down, Ctrl+drag) moves its Q. */
   moveQ?: boolean;
+  /** The ids of the sliders it moves: their rows light up while its dot is selected (pressed, dragged or focused). */
+  targets?: string[];
   minHz?: number;
   maxHz?: number;
   minQ?: number;
@@ -956,6 +958,9 @@ export function hzText(hz: number): string;
 /** What a key does on a band's node: a patch, "reset", or null. */
 export function eqKeyPatch(band: EqGraphBand, key: string, shift: boolean, range: number): { hz?: number; db?: number; q?: number } | "reset" | null;
 /** A relative drag from a band's start, as a patch (fine: a quarter of the movement). */
+/** Ctrl+drag on a band with a Q: up narrower, down wider (an octave of Q per EQ_Q_DRAG_PX; fine with Shift). */
+export const EQ_Q_DRAG_PX: number;
+export function eqQDragPatch(band: EqGraphBand, startQ: number, dy: number, fine: boolean): { q: number };
 export function eqDragPatch(band: EqGraphBand, start: { hz: number; db: number }, dx: number, dy: number, w: number, h: number, range: number, pad: number, fine: boolean): { hz?: number; db: number };
 /** The spectrum's column map (bin span and tilt per column). */
 export function spectrumColumns(cols: number, w: number, binCount: number, sampleRate: number): { lo: Float32Array; hi: Float32Array; tilt: Float32Array };

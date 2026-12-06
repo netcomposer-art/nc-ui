@@ -27,6 +27,7 @@ export {
   columnLevel,
   eqDb,
   eqDragPatch,
+  eqQDragPatch,
   eqHz,
   eqKeyPatch,
   eqSpectrumState,
