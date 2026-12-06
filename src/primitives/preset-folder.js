@@ -206,7 +206,17 @@ export function createPresetFolder({
     return p;
   };
 
-  async function writeRec(rec, prev) {
+  // Writes, moves and the folder check never overlap: a check mid-write could miss a file being replaced and take the
+  // preset for one deleted in Finder.
+  let chain = Promise.resolve();
+  const serial = (fn) => {
+    const run = chain.then(fn, fn);
+    chain = run.catch(() => {});
+    return run;
+  };
+  const writeRec = (rec, prev) => serial(() => writeNow(rec, prev));
+
+  async function writeNow(rec, prev) {
     if (state !== "on" || rec.source !== "mine") return;
     try {
       let path = pathFor(rec, prev);
@@ -223,7 +233,8 @@ export function createPresetFolder({
     }
   }
 
-  async function toRemoved(path) {
+  const toRemoved = (path) => serial(() => removeNow(path));
+  async function removeNow(path) {
     if (state !== "on" || !path) return;
     try {
       const f = await readFile(root, path);
@@ -258,7 +269,7 @@ export function createPresetFolder({
   /** Bring the folder and the store together. Returns { found, added }, or null when the folder can't be read. */
   async function sync() {
     if (state !== "on") return null;
-    syncing ??= (async () => {
+    syncing ??= serial(async () => {
       await store.ready;
       let files;
       try {
@@ -317,12 +328,12 @@ export function createPresetFolder({
         await silently(() => base.put({ ...fresh, file: s.path, fileMod: s.mod }));
         added++;
       }
-      // Deleted in Finder.
-      for (const m of missing) await silently(() => base.remove(m.id));
+      // Deleted in Finder (looked at once more, file by file).
+      for (const m of missing) if (!(await exists(root, m.file))) await silently(() => base.remove(m.id));
       // Yours with no file yet (saved before the link, or while it was away): into the folder.
-      for (const r of mine().filter((x) => !x.file || x.fileDirty)) await writeRec(r);
+      for (const r of mine().filter((x) => !x.file || x.fileDirty)) await writeNow(r);
       return { found: seen.length, added };
-    })().finally(() => {
+    }).finally(() => {
       syncing = null;
     });
     return syncing;

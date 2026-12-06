@@ -285,3 +285,30 @@ test("extensions: PETRA writes .rhythm and reads .rhythm and .json; an older .rh
   await store.put(mineFrom({ format: "netcomposer.rhythm", data: { cutoff: 4 }, name: "Late Bap", category: "Grooves" }));
   assert.ok(root.at("PETRA/Grooves/Late Bap 2.rhythm"));
 });
+
+test("a folder check during a save never takes the preset for one deleted in Finder", async () => {
+  const { store, folder, root } = await setup();
+  await folder.link();
+  const rec = mineFrom({ format: "netcomposer.synth", data: { cutoff: 1 }, name: "Busy", category: "Pads & Strings" });
+  await store.put(rec);
+  // A slow save that takes the file away while it writes (as a swap file replacing it might).
+  const dir = root.kids.get("ASTRID").kids.get("Pads & Strings");
+  const fh = dir.kids.get("Busy.json");
+  const orig = fh.createWritable;
+  fh.createWritable = async () => {
+    const w = await orig();
+    return {
+      write: w.write,
+      close: async () => {
+        dir.kids.delete("Busy.json");
+        await new Promise((r) => setTimeout(r, 20));
+        dir.kids.set("Busy.json", fh);
+        await w.close();
+      },
+    };
+  };
+  await Promise.all([store.update(rec.id, { data: { cutoff: 2 } }), new Promise((r) => setTimeout(r, 5)).then(() => folder.sync())]);
+  assert.ok(store.get(rec.id), "still there, same id");
+  assert.deepEqual(store.get(rec.id).data, { cutoff: 2 });
+  assert.equal(mine(store).length, 1);
+});
