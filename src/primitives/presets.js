@@ -182,9 +182,15 @@ export function sourceCounts(list, { category = null, search = "" } = {}) {
   return n;
 }
 
+/** Where a preset sits in this computer's folder (preset-folder.js): not carried to another computer. */
+const unfiled = (r) => {
+  const { file, fileMod, fileDirty, ...rest } = r;
+  return rest;
+};
+
 /** The library file (Export): your and shared presets of one or more instruments. Factory ones stay out. */
 export function exportFile(records, now = new Date()) {
-  const presets = records.filter((r) => r.source !== "factory").map((r) => structuredClone(r));
+  const presets = records.filter((r) => r.source !== "factory").map((r) => unfiled(structuredClone(r)));
   return JSON.stringify({ format: PRESETS_FILE, v: PRESETS_FILE_V, exported: now.toISOString(), presets }, null, 1);
 }
 
@@ -212,7 +218,7 @@ export function importFile(text, { format = null, have = new Set(), rand = Math.
       problems.push(`Preset ${i + 1}: ${why}`);
       return;
     }
-    const rec = structuredClone(p);
+    const rec = unfiled(structuredClone(p));
     if (ids.has(rec.id)) rec.id = newPresetId(rand);
     ids.add(rec.id);
     presets.push(rec);

@@ -31,6 +31,10 @@ export interface PresetRecord {
   updated: string;
   /** A shared preset not opened yet: false (NEW). */
   seen?: boolean;
+  /** Your folder (preset-folder.js): its path there, the file's time, and a change not written yet. Never exported. */
+  file?: string;
+  fileMod?: number;
+  fileDirty?: boolean;
 }
 
 export function cleanTags(tags: unknown): string[];
