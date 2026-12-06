@@ -460,11 +460,11 @@ export function createPresetLibrary(opts) {
       if (!rows.length)
         ul.append(h("li", { class: "nc-pl-hint" }, state.source === "mine" ? "Nothing of yours here yet. Save as… keeps the sound you have now." : state.source === "shared" ? "Sounds you keep from a link land here." : "Nothing here."));
     }
-    const fileIn = h("input", { type: "file", accept: ".json,application/json", hidden: true });
+    const fileIn = h("input", { type: "file", accept: opts.importAccept ?? ".json,application/json", hidden: true });
     fileIn.addEventListener("change", async () => {
       const f = fileIn.files?.[0];
       if (!f) return;
-      const r = await opts.importFile(await f.text());
+      const r = await opts.importFile(await f.text(), f.name);
       say(r);
       paint();
     });
@@ -485,7 +485,8 @@ export function createPresetLibrary(opts) {
         : h(
             "div",
             { class: "nc-pl-acts" },
-            h("button", { type: "button", class: "nc-pl-btn", "data-solid": true, "data-nc-id": "preset-save-as", onclick: () => ((state.sheet = { mode: "save" }), (state.menu = null), paint()) }, "Save as…"),
+            // An instrument that puts Save and Save as… under the sound's name (2026-12-06) leaves it out here.
+            opts.saveAsButton === false ? null : h("button", { type: "button", class: "nc-pl-btn", "data-solid": true, "data-nc-id": "preset-save-as", onclick: () => ((state.sheet = { mode: "save" }), (state.menu = null), paint()) }, "Save as…"),
             opts.importFile ? h("button", { type: "button", class: "nc-pl-btn", "data-quiet": true, "data-nc-id": "preset-import", onclick: () => fileIn.click() }, "Import") : null,
             opts.exportFile ? h("button", { type: "button", class: "nc-pl-btn", "data-quiet": true, "data-nc-id": "preset-export", onclick: () => say(opts.exportFile()) }, "Export") : null,
             fileIn,

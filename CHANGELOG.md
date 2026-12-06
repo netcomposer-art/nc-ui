@@ -9,6 +9,7 @@ All notable changes to nc-ui are documented here. The format follows [Keep a Cha
 
 ## Unreleased: ASTRID north star
 
+- preset-library: `importAccept` (the Import picker's file types), `importFile(text, name)` gets the file's name, and `saveAsButton: false` leaves out the Save as… under the list (Peter, 2026-12-06: Save and Save as… go under the sound's name; an instrument's older files open through Import). Additive; defaults unchanged.
 - No help cursor (Peter, 2026-12-05: the "?" over every UI element is "annoying and distracting"): `[data-nc-help]` no longer sets `cursor: help`, so each control keeps its own cursor (a hand on buttons, the arrow elsewhere). The dotted underline on hover and the help words after a rest are unchanged. No token change. **Looks different:** the pointer over every label and control with help, in every module.
 - PETRA as a modulation source (Peter, 2026-12-03, mockup approved): `@netcomposer/nc-ui/hit-shape`, `createHitShape`: a drum Source's shape under a Modulation row (Shape Hit / Step as quiet words, Decay and Velocity, or Each hit and Steps), and a one-bar plot of the drum's hits (in `instrument-petra`) and what the row sends. The kit's own slider markup, so each host's slider look applies. No new tokens: nothing that exists looks different.
 - Slider ramp (Peter, 2026-12-01: VANE's lanes, "a gradient … light gray … dark gray"): `color.ramp-1`…`ramp-7` and `slider-ramp-1`…`slider-ramp-7`, seven neutral greys light to dark (dark theme: dim to bright), tinted by skins. New tokens only.
