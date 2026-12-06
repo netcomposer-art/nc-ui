@@ -7,7 +7,7 @@ import { click, installDom } from "./helpers/dom.mjs";
 const { document, window } = installDom();
 const { renderControl, patchControl } = await import("../src/primitives/controls.js");
 const {
-  eqX, eqHz, eqY, eqDb, eqKeyPatch, eqDragPatch, hzText, spectrumColumns, columnLevel, eqSpectrumState,
+  eqX, eqHz, eqY, eqDb, eqKeyPatch, eqDragPatch, eqQDragPatch, EQ_Q_DRAG_PX, hzText, spectrumColumns, columnLevel, eqSpectrumState,
 } = await import("../src/primitives/eq-graph.js");
 const { kitCss } = await import("../src/primitives/kit.js");
 
@@ -280,4 +280,68 @@ test("not maximized, the graph is a display: markers, not sliders; a click on th
   await new Promise((r) => setTimeout(r, 40));
   assert.ok(g.hasAttribute("data-locked"), "restored: a display again");
   el.remove();
+});
+
+test("Ctrl+drag moves Q: up narrower, down wider, an octave per EQ_Q_DRAG_PX, Shift fine, kept in range (2026-12-06)", () => {
+  const mid = { minQ: 0.3, maxQ: 6 };
+  assert.ok(Math.abs(eqQDragPatch(mid, 1, -EQ_Q_DRAG_PX, false).q - 2) < 1e-9, "up an octave: twice the Q (narrower)");
+  assert.ok(Math.abs(eqQDragPatch(mid, 1, EQ_Q_DRAG_PX, false).q - 0.5) < 1e-9, "down: half (wider)");
+  assert.ok(Math.abs(eqQDragPatch(mid, 1, -EQ_Q_DRAG_PX, true).q - 2 ** 0.25) < 1e-9, "Shift: a quarter as far");
+  assert.equal(eqQDragPatch(mid, 1, -10000, false).q, 6);
+  assert.equal(eqQDragPatch(mid, 1, 10000, false).q, 0.3);
+});
+
+const ptr = (type, o) => Object.assign(new window.Event(type, { bubbles: true, cancelable: true }), { button: 0, pointerId: 1, ...o });
+
+test("a selected dot lights its sliders' rows in its colour; Ctrl+drag on a dot with a Q moves only its Q (2026-12-06)", async () => {
+  // Three slider rows as a host draws them (ASTRID's: a .nc-ctl around the slider).
+  const rows = ["eq-low_db", "eq-mid_db", "eq-mid_hz", "eq-mid_q"].map((id) => {
+    const row = document.createElement("div");
+    row.className = "nc-ctl";
+    const input = document.createElement("input");
+    input.type = "range";
+    input.id = id;
+    row.append(input);
+    document.body.append(row);
+    return row;
+  });
+  const log = [];
+  const withTargets = bands().map((b) => ({ ...b, targets: b.id === "low" ? ["eq-low_db"] : b.id === "mid" ? ["eq-mid_db", "eq-mid_hz", "eq-mid_q"] : [] }));
+  let control = graph(log, { bands: withTargets });
+  const el = renderControl(control, () => control);
+  document.body.append(el);
+  await new Promise((r) => setTimeout(r, 20));
+  const [low, mid, high] = el.querySelectorAll(".nc-eq-node");
+  const lit = () => rows.map((r) => r.hasAttribute("data-nc-eq-linked"));
+  mid.dispatchEvent(new window.Event("focus"));
+  assert.deepEqual(lit(), [false, true, true, true], "the mid dot: its gain, frequency and Q");
+  assert.equal(rows[1].style.getPropertyValue("--nc-eq-tone"), "var(--nc-ui-eq-band-2)", "the marker in the dot's colour");
+  low.dispatchEvent(new window.Event("focus"));
+  mid.dispatchEvent(new window.Event("blur"));
+  assert.deepEqual(lit(), [false, false, false, false].map((_, i) => i === 0), "another dot: its own rows only");
+  low.dispatchEvent(new window.Event("blur"));
+  assert.deepEqual(lit(), [false, false, false, false], "nothing selected: nothing lit");
+  high.dispatchEvent(new window.Event("focus"));
+  assert.deepEqual(lit(), [false, false, false, false], "a band with no targets lights nothing");
+  high.dispatchEvent(new window.Event("blur"));
+  // On a Mac Ctrl+click is a right-click: no menu over a dot.
+  const menu = new window.Event("contextmenu", { bubbles: true, cancelable: true });
+  mid.dispatchEvent(menu);
+  assert.equal(menu.defaultPrevented, true);
+  // Ctrl+drag up on the mid dot: Q only.
+  mid.dispatchEvent(ptr("pointerdown", { ctrlKey: true, clientX: 100, clientY: 100 }));
+  assert.equal(mid.dataset.drag, "q");
+  assert.deepEqual(lit(), [false, true, true, true], "pressing a dot lights its rows too");
+  mid.dispatchEvent(ptr("pointermove", { ctrlKey: true, clientX: 140, clientY: 100 - EQ_Q_DRAG_PX }));
+  mid.dispatchEvent(ptr("pointerup", {}));
+  const qMoves = log.filter((e) => e[0] === "band" && e[1] === "mid");
+  assert.equal(qMoves.length, 1);
+  assert.deepEqual(Object.keys(qMoves[0][2]), ["q"], "neither gain nor frequency moves");
+  assert.ok(Math.abs(qMoves[0][2].q - 0.6) < 1e-9, "up an octave of Q: 0.3 → 0.6");
+  // Ctrl+drag on a shelf (no Q): an ordinary drag.
+  low.dispatchEvent(ptr("pointerdown", { ctrlKey: true, clientX: 100, clientY: 100 }));
+  assert.equal(low.dataset.drag, "true");
+  low.dispatchEvent(ptr("pointerup", {}));
+  el.remove();
+  for (const r of rows) r.remove();
 });

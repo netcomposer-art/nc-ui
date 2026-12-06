@@ -119,6 +119,17 @@ export function nodeScale(band) {
   return band.kind === "lowshelf" || band.kind === "highshelf" ? 0.5 : 1;
 }
 
+/**
+ * Ctrl+drag on a band with a Q (Peter, 2026-12-06): up narrower, down wider, as the wheel; a full octave of Q every
+ * EQ_Q_DRAG_PX of travel (Shift for fine). Returns { q }.
+ */
+export const EQ_Q_DRAG_PX = 60;
+export function eqQDragPatch(band, startQ, dy, fine) {
+  const k = fine ? 0.25 : 1;
+  const q = startQ * 2 ** ((-dy * k) / EQ_Q_DRAG_PX);
+  return { q: Math.max(band.minQ ?? 0.1, Math.min(band.maxQ ?? 20, q)) };
+}
+
 /** A relative drag: the band's start plus the pointer's movement (Shift for fine), as a patch. The node follows the
  * pointer, so a shelf's gain moves twice the dot's height. */
 export function eqDragPatch(band, start, dx, dy, w, h, range, pad, fine) {
@@ -209,16 +220,21 @@ function renderNode(wrap, band, lookup) {
     event.preventDefault();
     node.focus({ preventScroll: true });
     node.setPointerCapture?.(event.pointerId);
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, start: { hz: b.hz, db: b.db } };
-    node.dataset.drag = "true";
+    // Ctrl+drag moves its Q (a band with one), decided at the press.
+    const q = event.ctrlKey && b.moveQ === true;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, start: { hz: b.hz, db: b.db, q: b.q }, q };
+    node.dataset.drag = q ? "q" : "true";
     showTip(wrap, band.id);
+    linkSliders(wrap, band.id);
   });
   node.addEventListener("pointermove", (event) => {
     if (!drag || event.pointerId !== drag.id) return;
     const c = live();
     const b = bandNow();
     const st = state.get(wrap);
-    if (!c || !b || !st?.box) return;
+    if (!c || !b) return;
+    if (drag.q) return c.onBand(b.id, eqQDragPatch(b, drag.start.q, event.clientY - drag.y, event.shiftKey));
+    if (!st?.box) return;
     const { w, h, pad } = st.box;
     c.onBand(b.id, eqDragPatch(b, drag.start, event.clientX - drag.x, event.clientY - drag.y, w, h, c.range ?? 18, pad, event.shiftKey));
   });
@@ -230,6 +246,8 @@ function renderNode(wrap, band, lookup) {
   };
   node.addEventListener("pointerup", end);
   node.addEventListener("pointercancel", end);
+  // On a Mac, Ctrl+click is a right-click: no menu over a node, so Ctrl+drag can move its Q.
+  node.addEventListener("contextmenu", (event) => event.preventDefault());
   node.addEventListener("dblclick", (event) => {
     event.preventDefault();
     live()?.onReset?.(band.id);
@@ -266,14 +284,47 @@ function renderNode(wrap, band, lookup) {
     { passive: false },
   );
   node.addEventListener("pointerenter", () => showTip(wrap, band.id));
-  node.addEventListener("focus", () => showTip(wrap, band.id));
+  node.addEventListener("focus", () => {
+    showTip(wrap, band.id);
+    linkSliders(wrap, band.id);
+  });
   node.addEventListener("pointerleave", () => {
     if (!drag && wrap.ownerDocument.activeElement !== node) showTip(wrap, null);
   });
   node.addEventListener("blur", () => {
     if (!drag) showTip(wrap, null);
+    // Only this dot's own: a dot focused first keeps its rows lit.
+    if (state.get(wrap)?.linkedBand === band.id) linkSliders(wrap, null);
   });
   return node;
+}
+
+/**
+ * The sliders a selected dot moves (Peter, 2026-12-06): each of the band's `targets` (element ids, the sliders' own)
+ * lights its row, the selected-row tint with a marker in the dot's colour, while the dot is selected (pressed,
+ * dragged or focused). Rows in a closed fold stay closed.
+ */
+function linkSliders(wrap, id) {
+  const st = state.get(wrap);
+  if (!st) return;
+  for (const el of st.linked ?? []) {
+    delete el.dataset.ncEqLinked;
+    el.style.removeProperty("--nc-eq-tone");
+  }
+  st.linked = [];
+  st.linkedBand = id;
+  const band = id ? st.control.bands.find((b) => b.id === id) : null;
+  if (!band?.targets?.length) return;
+  const doc = wrap.ownerDocument;
+  const tone = nodeOf(wrap, id)?.dataset.tone;
+  for (const t of band.targets) {
+    const el = doc.getElementById(t);
+    const row = el?.closest("[data-nc-slider], .nc-ctl") ?? el?.parentElement;
+    if (!(row instanceof HTMLElement) || st.linked.includes(row)) continue;
+    row.dataset.ncEqLinked = "";
+    if (tone) row.style.setProperty("--nc-eq-tone", `var(--nc-ui-eq-band-${tone})`);
+    st.linked.push(row);
+  }
 }
 
 /** The readout beside the band in use: "Mid −18 dB · 938 Hz · Q 0.3". */

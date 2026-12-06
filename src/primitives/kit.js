@@ -1390,6 +1390,14 @@ button.nc-pads-label[aria-pressed="true"] { color: ${v("accent")}; }
 .nc-eq-node[data-tone="3"] { --nc-eq-tone: ${v("eq-band-3")}; }
 .nc-eq-node[data-tone="4"] { --nc-eq-tone: ${v("eq-band-4")}; }
 .nc-eq-node[data-tone="5"] { --nc-eq-tone: ${v("eq-band-5")}; }
+/* A selected dot's sliders (Peter, 2026-12-06): the selected-row tint, edge to edge into the module padding as a lane
+   row's, with a marker in the dot's own colour. Nothing moves: the inset and the padding cancel. */
+[data-nc-eq-linked] {
+  margin-inline: calc(-1 * ${v("row-inset")});
+  padding-inline: ${v("row-inset")};
+  background: ${v("accent-tint")};
+  box-shadow: inset ${v("marker-width")} 0 0 var(--nc-eq-tone, ${v("accent")});
+}
 /* The hit area (target-min), and a soft halo in the band's colour while it is hovered, focused or dragged. */
 .nc-eq-node::before {
   content: "";
