@@ -568,6 +568,8 @@ export interface StripSend {
   value: number;
   valueText?: string;
   defaultValue?: number;
+  /** Hover help (data-nc-help): what the send goes to and its value now; patched on every render. */
+  help?: string;
   onChange: (value: number) => void;
 }
 /**
