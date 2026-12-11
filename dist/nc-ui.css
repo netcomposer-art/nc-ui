@@ -3514,6 +3514,11 @@ html[data-nc-hosted] .nc-step-editor[data-placement="sheet"] { bottom: var(--nc-
 /* In the console a card is a column: a select row gets the same space under it as a slider row. */
 .nc-module-body[data-nc-layout="console"] .nc-ui-fx { display: flex; flex-direction: column; gap: var(--nc-ui-module-gap); }
 .nc-module-body[data-nc-layout="console"] .nc-ui-fx > .nc-field:not([data-nc-slider]) { padding-bottom: var(--nc-ui-module-gap); }
+/* More's rows keep the same leading as the card's own (Peter, 2026-12-11: "the MORE section ... is way too tightly
+   designed. Put more vertical space between all the adjusters and dropdown"): a gap under its label and between every
+   row, and a dropdown keeps the gap under it, as above. */
+.nc-module-body[data-nc-layout="console"] .nc-ui-fx > .nc-ui-more > :not(summary) { margin-top: var(--nc-ui-module-gap); }
+.nc-module-body[data-nc-layout="console"] .nc-ui-fx > .nc-ui-more > .nc-field:not([data-nc-slider]) { padding-bottom: var(--nc-ui-module-gap); }
 /* Folded cards in a console row (769 px up): a narrow column, the whole column one button. Once any card is folded the
    fx area is a row of its cards' own widths, so the strips get the room back. */
 @media (min-width: 769px) {
